@@ -13,6 +13,8 @@ const ID = "np_card_" + Math.random().toString(36).slice(2, 9);
 <script is:inline define:vars={{ ID, ENDPOINT }}>
   (function () {
     const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+    // Song details come from Spotify, so escape them before they go into innerHTML.
+    const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     let controller = null;
 
     function renderError(root, msg = "Couldn’t load Spotify.") {
@@ -22,7 +24,9 @@ const ID = "np_card_" + Math.random().toString(36).slice(2, 9);
 
     function render(root, data) {
       if (!root) return;
-      if (!data || !data.isPlaying || !data.title) {
+      const playing = data?.isPlaying && data.title;
+      const song = playing ? data : data?.lastPlayed;
+      if (!song?.title) {
         root.innerHTML = `
           <div class="flex items-center gap-4 p-4 rounded-xl bg-white/70 ring-1 ring-black/5">
             <div class="w-12 h-12 rounded bg-zinc-200 flex items-center justify-center">
@@ -35,23 +39,27 @@ const ID = "np_card_" + Math.random().toString(36).slice(2, 9);
           </div>`;
         return;
       }
-      const pct = data.durationMs ? clamp(Math.round((data.progressMs / data.durationMs) * 100), 0, 100) : 0;
+      const pct = playing && data.durationMs ? clamp(Math.round((data.progressMs / data.durationMs) * 100), 0, 100) : 0;
       root.innerHTML = `
-        <a href="${data.songUrl || '#'}" target="_blank" rel="noopener" class="group block">
+        <a href="${esc(song.songUrl || '#')}" target="_blank" rel="noopener" class="group block">
           <div class="flex items-center gap-4 p-4 rounded-xl bg-white/80 ring-1 ring-black/5 hover:shadow-md transition">
-            ${data.albumImageUrl
-              ? `<img src="${data.albumImageUrl}" alt="Album art for ${data.title}" class="w-12 h-12 rounded" loading="lazy" decoding="async" />`
+            ${song.albumImageUrl
+              ? `<img src="${esc(song.albumImageUrl)}" alt="Album art for ${esc(song.title)}" class="w-12 h-12 rounded" loading="lazy" decoding="async" />`
               : `<div class="w-12 h-12 rounded bg-zinc-200"></div>`}
             <div class="min-w-0 flex-1 text-left">
-              <div class="inline-flex items-center gap-1 rounded-full bg-teal-50 text-teal-700 text-xs px-2 py-0.5 ring-1 ring-teal-600/20">
-                <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
-                Listening now
-              </div>
-              <p class="mt-1 font-medium text-zinc-900 truncate">${data.title}</p>
-              <p class="text-sm text-zinc-600 truncate">${data.artist || ""}${data.album ? ` • ${data.album}` : ""}</p>
-              <div class="mt-2 h-1 w-full rounded bg-zinc-200/70 overflow-hidden">
-                <div class="h-full bg-teal-500/70" style="width:${pct}%"></div>
-              </div>
+              ${playing
+                ? `<div class="inline-flex items-center gap-1 rounded-full bg-teal-50 text-teal-700 text-xs px-2 py-0.5 ring-1 ring-teal-600/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-teal-500 animate-pulse"></span>
+                    Listening now
+                  </div>`
+                : `<p class="text-xs text-zinc-500">Last played</p>`}
+              <p class="mt-1 font-medium text-zinc-900 truncate">${esc(song.title)}</p>
+              <p class="text-sm text-zinc-600 truncate">${esc(song.artist)}${song.album ? ` • ${esc(song.album)}` : ""}</p>
+              ${playing
+                ? `<div class="mt-2 h-1 w-full rounded bg-zinc-200/70 overflow-hidden">
+                    <div class="h-full bg-teal-500/70" style="width:${pct}%"></div>
+                  </div>`
+                : ""}
             </div>
           </div>
         </a>`;
@@ -80,7 +88,7 @@ const ID = "np_card_" + Math.random().toString(36).slice(2, 9);
     let ticker;
     function start() {
       clearInterval(ticker);
-      ticker = setInterval(load, 1000); 
+      ticker = setInterval(load, 5000); // matches the Worker cache
     }
 
     document.addEventListener("astro:page-load", () => {

@@ -1,0 +1,58 @@
+---
+const ENDPOINT: string = import.meta.env.PUBLIC_NOW_PLAYING_URL || "";
+
+const ranges = [
+  { key: "short_term", label: "4 weeks" },
+  { key: "medium_term", label: "6 months" },
+  { key: "long_term", label: "1 year" },
+];
+---
+
+{/* Stays hidden until songs load, so Spotify problems never leave an empty box. */}
+<section
+  data-top-tracks={ENDPOINT}
+  aria-labelledby="top-tracks-title"
+  class="rounded-xl ring-1 ring-black/10 bg-white/80 p-4"
+  hidden
+>
+  <h2 id="top-tracks-title" class="mb-2 text-sm font-semibold text-zinc-700">On repeat</h2>
+  <ul class="space-y-2">
+    {ranges.map(({ key, label }) => (
+      <li data-range={key} hidden>
+        <a target="_blank" rel="noopener" class="group flex items-center gap-3">
+          <img alt="" class="h-10 w-10 shrink-0 rounded bg-zinc-200" width="40" height="40" />
+          <span class="min-w-0 flex-1">
+            <span data-title class="block truncate text-sm font-medium text-zinc-900 group-hover:underline"></span>
+            <span data-artist class="block truncate text-xs text-zinc-600"></span>
+          </span>
+          <span class="shrink-0 text-xs text-zinc-500">{label}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  document.addEventListener("astro:page-load", async () => {
+    const root = document.querySelector<HTMLElement>("[data-top-tracks]");
+    if (!root?.dataset.topTracks) return;
+    try {
+      const res = await fetch(new URL("/top", root.dataset.topTracks));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const top = await res.json();
+
+      root.querySelectorAll<HTMLElement>("[data-range]").forEach((row) => {
+        const song = top[row.dataset.range!];
+        if (!song?.title) return;
+        row.querySelector("[data-title]")!.textContent = song.title;
+        row.querySelector("[data-artist]")!.textContent = song.artist;
+        if (song.songUrl) row.querySelector("a")!.href = song.songUrl;
+        if (song.albumImageUrl) row.querySelector("img")!.src = song.albumImageUrl;
+        row.hidden = false;
+        root.hidden = false;
+      });
+    } catch (e) {
+      console.error("[TopTracks] fetch error:", e);
+    }
+  });
+</script>

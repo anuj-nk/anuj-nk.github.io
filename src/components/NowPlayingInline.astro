@@ -17,6 +17,8 @@ const ID = "np_inline_" + Math.random().toString(36).slice(2, 9);
 
 <script is:inline define:vars={{ ID, ENDPOINT }}>
   (function () {
+    // Song details come from Spotify, so escape them before they go into innerHTML.
+    const esc = (text) => String(text ?? "").replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
     let controller = null;
 
     function renderError(el, msg = "Spotify unavailable") {
@@ -28,17 +30,21 @@ const ID = "np_inline_" + Math.random().toString(36).slice(2, 9);
 
     function render(el, data) {
       if (!el) return;
-      if (!data || !data.isPlaying || !data.title) {
+      const playing = data?.isPlaying && data.title;
+      const song = playing ? data : data?.lastPlayed;
+      if (!song?.title) {
+        el.title = "";
         el.innerHTML = `
           <span class="inline-block w-2 h-2 rounded-full bg-zinc-300"></span>
           <span class="truncate max-w-[12rem] text-zinc-500">Not playing</span>`;
         return;
       }
-      const text = data.artist ? `${data.title} — ${data.artist}` : data.title;
+      const name = song.artist ? `${song.title} — ${song.artist}` : song.title;
+      const text = playing ? name : `Last played: ${name}`;
       el.innerHTML = `
-        <a href="${data.songUrl || '#'}" target="_blank" rel="noopener" class="group inline-flex items-center gap-2">
-          <span class="inline-block w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
-          <span class="truncate max-w-[12rem] group-hover:underline">${text}</span>
+        <a href="${esc(song.songUrl || '#')}" target="_blank" rel="noopener" class="group inline-flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full ${playing ? "bg-teal-500 animate-pulse" : "bg-zinc-300"}"></span>
+          <span class="truncate max-w-[12rem] group-hover:underline">${esc(text)}</span>
         </a>`;
       el.title = text;
     }
@@ -67,7 +73,7 @@ const ID = "np_inline_" + Math.random().toString(36).slice(2, 9);
     let ticker;
     function start() {
       clearInterval(ticker);
-      ticker = setInterval(load, 1500); 
+      ticker = setInterval(load, 5000); // matches the Worker cache
     }
 
     document.addEventListener("astro:page-load", () => {
