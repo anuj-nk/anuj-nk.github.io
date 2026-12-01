@@ -28,8 +28,6 @@ const projects = defineCollection({
     gallery: z.array(z.string()).optional(),
 
     tags: z.array(z.string()).default([]),
-    status: z.enum(["planning","in-progress","paused","completed"])
-             .default("in-progress"),
 
     role: z.string().optional(),
     org: z.string().optional(),

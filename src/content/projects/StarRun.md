@@ -6,7 +6,6 @@ date: 2025-12-09
 updated: 2025-12-18
 image: "/assets/projects/SpaceShip.jpeg"
 tags: ["Circuitry", "Fabrication", "Sensors"]
-status: "completed"
 role: "Developer"
 org: "TECHIN 512"
 repo: "https://github.com/anuj-nk/SpaceShip"

@@ -6,7 +6,6 @@ date: 2025-12-01
 updated: 2025-12-06
 image: "/assets/projects/DeskFlex/hero.png"
 tags: ["Prototyping", "Fabrication", "Hardware"]
-status: "completed"
 role: "Prototyper"
 org: "TECHIN 511 Group 14"
 team: ["Veronika Sermeno Pon", "Keochonodom Taing", "Anuj Kamasamudram"]

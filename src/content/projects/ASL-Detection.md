@@ -6,7 +6,6 @@ date: 2026-04-15
 updated: 2025-05-07
 image: "/assets/projects/ASL.jpg"
 tags: ["Embedded System", "Machine Learning", "Sign Language"]
-status: "in-progress"
 org: "TECHIN 515"
 repo: "https://github.com/anuj-nk/ASL-Detection-Embedded-System"
 featured: true
