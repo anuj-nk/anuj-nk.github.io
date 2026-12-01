@@ -1,0 +1,73 @@
+---
+import { getSecret } from "astro:env/server";
+import { lock } from "../lib/blogLock";
+
+const passcode = getSecret("BLOG_PASSCODE");
+if (!passcode) throw new Error("BLOG_PASSCODE is not set (.env locally, GitHub Actions secret for deploys)");
+
+// Encrypted at build time so the content isn't in the page source.
+const payload = await lock(await Astro.slots.render("default"), passcode);
+---
+
+<div data-locked={payload}>
+  <form class="mx-auto flex max-w-xs flex-col gap-3 px-6 py-32" hidden>
+    <label for="passcode" class="text-sm text-zinc-700">Passcode</label>
+    <input
+      id="passcode"
+      name="passcode"
+      type="password"
+      inputmode="numeric"
+      autocomplete="off"
+      required
+      class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+    />
+    <button class="rounded-lg bg-teal-600 px-3 py-2 text-sm font-medium text-white hover:bg-teal-700">Enter</button>
+    <p role="alert" class="text-sm text-red-600"></p>
+  </form>
+</div>
+
+<script>
+  import { unlock } from "../lib/blogLock";
+
+  const STORAGE_KEY = "passcode";
+
+  async function open(root: HTMLElement, passcode: string) {
+    const html = await unlock(root.dataset.locked!, passcode);
+    sessionStorage.setItem(STORAGE_KEY, passcode);
+    root.innerHTML = html;
+    // Scripts set through innerHTML never run (the comments embed is one), so recreate them.
+    root.querySelectorAll("script").forEach((old) => {
+      const script = document.createElement("script");
+      for (const { name, value } of old.attributes) script.setAttribute(name, value);
+      script.textContent = old.textContent;
+      old.replaceWith(script);
+    });
+  }
+
+  document.addEventListener("astro:page-load", async () => {
+    const root = document.querySelector<HTMLElement>("[data-locked]");
+    const form = root?.querySelector("form");
+    if (!root || !form) return;
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const error = form.querySelector("[role=alert]")!;
+      error.textContent = "";
+      try {
+        await open(root, form.querySelector("input")!.value);
+      } catch {
+        error.textContent = "Wrong passcode";
+      }
+    });
+
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        return await open(root, saved);
+      } catch {
+        sessionStorage.removeItem(STORAGE_KEY);
+      }
+    }
+    form.hidden = false;
+  });
+</script>

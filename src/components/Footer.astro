@@ -1,5 +1,9 @@
 <footer class="mx-auto flex flex-nowrap items-center gap-x-6 justify-center py-4 bg-stone-200">
-  <p class="text-xs text-zinc-700 whitespace-nowrap">
+  {/* Hidden blog entrance: five clicks */}
+  <p
+    class="text-xs text-zinc-700 whitespace-nowrap"
+    onclick="this.clicks = (this.clicks || 0) + 1; if (this.clicks === 5) { this.clicks = 0; location.href = '/blog'; }"
+  >
     ©2026 Anuj Nathan Kamasamudram.
   </p>
 

@@ -1,5 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import Locked from '../../components/Locked.astro';
 import { getCollection } from 'astro:content';
 import Comments from "../../components/Comments.astro";
 import ColorThief from 'colorthief';
@@ -15,7 +16,7 @@ const { slug } = Astro.params;
 const post = await (await import('astro:content')).getEntry('blog', slug);
 
 const { Content } = await post.render();
-const { title, date, tags, image, description } = post.data;
+const { title, date, tags, image } = post.data;
 
 let accent = '#e5e7eb';
 let accent2 = '#d1d5db';
@@ -43,11 +44,11 @@ let heroMode: 'cover' | 'contain' = 'cover';
 ---
 
 <Layout
-  {title}
-  {description}
+  noindex
   overlapHeader={false}
   style={`--accent:${accent}; --accent2:${accent2}; --contentGrad:${contentGrad};`}
   >
+  <Locked>
   {/* SIMPLE POST IMAGE — no full-bleed, no masks, no gradients */}
   {image && (
     <figure class="mx-auto w-full max-w-5xl px-6 mt-6">
@@ -105,4 +106,5 @@ let heroMode: 'cover' | 'contain' = 'cover';
       />
     </div>
   </article>
+  </Locked>
 </Layout>

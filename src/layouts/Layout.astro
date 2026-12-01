@@ -4,7 +4,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import { ClientRouter, fade } from "astro:transitions";
 
-const { title = "Anuj", overlapHeader = false } = Astro.props;
+const { title = "Anuj", overlapHeader = false, noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -12,6 +12,7 @@ const { title = "Anuj", overlapHeader = false } = Astro.props;
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width" />
     <title>{title}</title>
+    {noindex && <meta name="robots" content="noindex" />}
     <ClientRouter />
 
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/favicon/apple-touch-icon.png" />

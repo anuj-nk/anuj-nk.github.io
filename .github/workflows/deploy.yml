@@ -26,6 +26,8 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+        env:
+          BLOG_PASSCODE: ${{ secrets.BLOG_PASSCODE }}
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:

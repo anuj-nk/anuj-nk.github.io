@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Locked from '../components/Locked.astro';
 import BlogCard from '../components/BlogCard.astro';
 import { getCollection } from 'astro:content';
 
@@ -17,7 +18,8 @@ const paginated = rest.slice((page-1)*pageSize, page*pageSize);
 const totalPages = Math.ceil(rest.length / pageSize);
 ---
 
-<Layout title="Blog">
+<Layout noindex>
+  <Locked>
   <section class="mx-auto max-w-5xl px-6 py-20 ">
 
     <h1 class="mb-12 text-center text-5xl font-extrabold text-zinc-900">Blog</h1>
@@ -50,4 +52,5 @@ const totalPages = Math.ceil(rest.length / pageSize);
     )}
 
   </section>
+  </Locked>
 </Layout>
